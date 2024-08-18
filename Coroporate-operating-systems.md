@@ -7,4 +7,5 @@ here is knowledge about [installation](Ubunut-installation).
 support about other question :
 * [Dockin station](ubunut-dockin-station)
 * [VPN](ubuntu-vpn)
+* [Hibernation](ubuntu-hibernation)
 
