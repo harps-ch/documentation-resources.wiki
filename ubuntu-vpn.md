@@ -39,3 +39,8 @@ Pulse in not in software sources you need to download it
 # NetExtender
 
 got to https://www.sonicwall.com/products/remote-access/vpn-clients dowload the tar.gz version uncompress it and follow the readme
+
+# L2TP
+```
+sudo apt install network-manager-l2tp network-manager-l2tp-gnome
+```
