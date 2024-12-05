@@ -10,7 +10,7 @@ Command looks like :
 certbot certonly --preferred-challenges='dns' --authenticator='dns-infomaniak'  --dns-infomaniak-credentials='E:\DNS\ops.harps.ch.ini' --server='https://acme-v02.api.letsencrypt.org/directory' --agree-tos --rsa-key-size 4096 -d 'harps.ch' -d '*.harps.ch'
 ```
 
-## configure RabbitMQ : 
+## configure RabbitMQ
 Before install add system env var
 ```
 RABBITMQ_BASE=E:\rabbitmq
@@ -58,4 +58,178 @@ rabbitmqctl import_definitions /path/to/definitions.json
 
 
 ## MariaDB
-follow the intaller instruction, just put the data into the data disk MariaDB folder
+follow the intaller instruction, just put the data into the data disk MariaDB folder.
+
+If already done, stop the service got to the mysql installation file and run : 
+```
+xcopy data E:\MariaDB /O /X /E /H /K
+```
+
+Then change the my.ini file in the installation folder data direction using the new path as data directory and remove all other files
+
+## NodeJs
+
+Install nodeJs from choco, for now the last version of node 20 (sqlanywhere). install build tools with it
+
+
+## pm2
+
+clone a launcher somewhere (or go to an existing one) and run for its folder
+```
+npm run pm2-service
+```
+
+Install log rotate : 
+```
+pm2 install pm2-logrotate
+```
+
+and then edit the `module_conf.json` into PM2_HOME it must look like this : 
+```
+{
+    "pm2-logrotate": {
+        "max_size": "100M",
+        "retain": "30",
+        "compress": "true",
+        "dateFormat": "YYYY-MM-DD_HH-mm-ss",
+        "workerInterval": "30",
+        "rotateInterval": "0 0 * * 1",
+        "rotateModule": true
+    },
+    "module-db-v2": {
+        "pm2-logrotate": {}
+    }
+}
+```
+
+## Nginx
+Download the archive and uncompresse it into `C:\Program Files`
+
+Change the permission on the folder to add all user and launch the nginx.exe whit pm2
+
+the file in `conf\nginx.conf` should look like : 
+```
+
+#user  nobody;
+worker_processes  1;
+
+error_log  logs/error.log;
+#error_log  logs/error.log  notice;
+#error_log  logs/error.log  info;
+
+#pid        logs/nginx.pid;
+
+
+events {
+    worker_connections  1024;
+}
+
+
+http {
+    include							mime.types;
+    default_type					application/octet-stream;
+    sendfile						on;
+    keepalive_timeout				65;
+	
+	server {
+		listen						80;
+        server_name					ops.harps.ch;
+		return      				301 https://ops.harps.ch$request_uri;
+	}
+	
+    server {
+        listen						443 ssl;
+        server_name					ops.harps.ch;
+
+        #SSL
+        ssl_certificate				C:\Certbot\live\ops.harps.ch\fullchain.pem;
+        ssl_certificate_key			C:\Certbot\live\ops.harps.ch\privkey.pem;
+
+        #Timeouts
+        client_body_timeout			1860;
+        client_header_timeout		1860;
+        keepalive_timeout			1860;
+        send_timeout				1860;
+		proxy_connect_timeout		1d;
+		proxy_send_timeout 			1d;
+		proxy_read_timeout 			1d;
+
+        #GZIP
+        gzip						on;
+        gzip_min_length				20;
+        gzip_proxied				any;
+        gzip_types					application/json;
+
+		add_header 'Access-Control-Allow-Origin' '*';
+		add_header 'Access-Control-Allow-Credentials' 'true';
+		add_header 'Access-Control-Allow-Headers' 'Authorization,Accept,Origin,DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Content-Range,Range';
+		add_header 'Access-Control-Allow-Methods' 'GET,POST,OPTIONS,PUT,DELETE,PATCH';
+
+        #Proxy
+		location /ws {
+			proxy_pass http://127.0.0.1:6000;
+			proxy_read_timeout 86400;
+			proxy_connect_timeout 10;
+			proxy_http_version 1.1;
+			proxy_set_header host $host;
+			proxy_set_header Upgrade $http_upgrade;
+			proxy_set_header Connection "Upgrade";
+		}
+
+        location /front/ {
+			if ($request_method = 'OPTIONS') {
+				add_header 'Access-Control-Max-Age' 1728000;
+				add_header 'Content-Type' 'text/plain charset=UTF-8';
+				add_header 'Content-Length' 0;
+				return 204;
+			}
+
+			proxy_redirect off;
+			proxy_set_header host $host;
+			proxy_set_header X-real-ip $remote_addr;
+			proxy_set_header X-forward-for $proxy_add_x_forwarded_for;
+			proxy_pass http://127.0.0.1:6000/front/;
+		}
+		
+		location /auth/ {
+			if ($request_method = 'OPTIONS') {
+				add_header 'Access-Control-Max-Age' 1728000;
+				add_header 'Content-Type' 'text/plain charset=UTF-8';
+				add_header 'Content-Length' 0;
+				return 204;
+			}
+
+			proxy_redirect off;
+			proxy_set_header host $host;
+			proxy_set_header X-real-ip $remote_addr;
+			proxy_set_header X-forward-for $proxy_add_x_forwarded_for;
+			proxy_pass http://127.0.0.1:6000/auth/;
+		}
+		
+		location /api/ {
+			if ($request_method = 'OPTIONS') {
+				add_header 'Access-Control-Max-Age' 1728000;
+				add_header 'Content-Type' 'text/plain charset=UTF-8';
+				add_header 'Content-Length' 0;
+				return 204;
+			}
+
+			proxy_redirect off;
+			proxy_set_header host $host;
+			proxy_set_header X-real-ip $remote_addr;
+			proxy_set_header X-forward-for $proxy_add_x_forwarded_for;
+			proxy_pass http://127.0.0.1:6000/api/;
+		}
+
+		location / {
+			proxy_redirect off;
+			proxy_set_header X-real-ip $remote_addr;
+			proxy_set_header X-forward-for $proxy_add_x_forwarded_for;
+			proxy_pass https://spiderbus.ch/;
+		}
+    }
+}
+```
+
+
+
