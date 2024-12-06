@@ -16,6 +16,15 @@ Before install add system env var
 RABBITMQ_BASE=E:\rabbitmq
 ```
 if you forget you  can move the folder into your user appdata to that location.
+and excute the follong : 
+* Start an [administrative command prompt](https://technet.microsoft.com/en-us/library/cc947813%28v=ws.10%29.aspx)
+cd into the sbin folder under the RabbitMQ server installation directory (such as C:\Program Files (x86)\RabbitMQ Server\rabbitmq_server-{version}\sbin)
+* Run `rabbitmq-service.bat stop` to stop the service
+* Run `rabbitmq-service.bat remove` to remove the Windows service (this will not remove RabbitMQ or its data directory)
+* Set environment variables via command line, i.e. run commands like the following: `set RABBITMQ_BASE=C:\Data\RabbitMQ`
+* Run `rabbitmq-service.bat install`
+* Run `rabbitmq-service.bat start`
+
 
 Then change the advanced.config with the follwing content : 
 ```
