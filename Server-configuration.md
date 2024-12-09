@@ -42,6 +42,58 @@ Then change the advanced.config with the follwing content :
 ].
 ```
 
+Rabbit can start the service and open the SSL port even if it had errors (permission or wrong path) to file, here is the command you can launch to check the SSL connectivity is active (openssl is needed):
+```
+openssl s_client -connect ops.harps.ch:5671
+```
+
+if it return something like that, everything is ok : 
+```
+CONNECTED(00000003)
+depth=2 C = US, O = Internet Security Research Group, CN = ISRG Root X1
+verify return:1
+depth=1 C = US, O = Let's Encrypt, CN = E6
+verify return:1
+depth=0 CN = harps.ch
+verify return:1
+---
+Certificate chain
+ 0 s:CN = harps.ch
+   i:C = US, O = Let's Encrypt, CN = E6
+   a:PKEY: id-ecPublicKey, 256 (bit); sigalg: ecdsa-with-SHA384
+   v:NotBefore: Dec  5 12:25:56 2024 GMT; NotAfter: Mar  5 12:25:55 2025 GMT
+ 1 s:C = US, O = Let's Encrypt, CN = E6
+   i:C = US, O = Internet Security Research Group, CN = ISRG Root X1
+   a:PKEY: id-ecPublicKey, 384 (bit); sigalg: RSA-SHA256
+   v:NotBefore: Mar 13 00:00:00 2024 GMT; NotAfter: Mar 12 23:59:59 2027 GMT
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+MIIDfTCCAwOgAwIBAgISBLSZC76JVdYvWw6zxZSaSgi/MAoGCCqGSM49BAMDMDIx
+...
+-----END CERTIFICATE-----
+subject=CN = harps.ch
+issuer=C = US, O = Let's Encrypt, CN = E6
+---
+No client certificate CA names sent
+Peer signing digest: SHA256
+Peer signature type: ECDSA
+Server Temp Key: X25519, 253 bits
+---
+SSL handshake has read 2388 bytes and written 394 bytes
+Verification: OK
+---
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Server public key is 256 bit
+Secure Renegotiation IS NOT supported
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+```
+
 you can also add a renew_cert.ps1 file : 
 ```
 & 'C:\Program Files\RabbitMQ Server\rabbitmq_server-4.0.3\sbin\rabbitmqctl.bat' eval -n rabbit@HARPS01 "ssl:clear_pem_cache()."
@@ -239,6 +291,9 @@ http {
     }
 }
 ```
+
+## Texlive
+Follow the readme on ops.server. it take around 1h ton install it. at the end you might have some tweaking to do with permission for it to work properly
 
 
 
