@@ -203,8 +203,8 @@ http {
         server_name					ops.harps.ch;
 
         #SSL
-        ssl_certificate				C:\Certbot\live\ops.harps.ch\fullchain.pem;
-        ssl_certificate_key			C:\Certbot\live\ops.harps.ch\privkey.pem;
+        ssl_certificate				C:\Certbot\live\harps.ch\fullchain.pem;
+        ssl_certificate_key			C:\Certbot\live\harps.ch\privkey.pem;
 
         #Timeouts
         client_body_timeout			1860;
@@ -228,7 +228,7 @@ http {
 
         #Proxy
 		location /ws {
-			proxy_pass http://127.0.0.1:6000;
+			proxy_pass http://127.0.0.1:5000;
 			proxy_read_timeout 86400;
 			proxy_connect_timeout 10;
 			proxy_http_version 1.1;
@@ -249,7 +249,7 @@ http {
 			proxy_set_header host $host;
 			proxy_set_header X-real-ip $remote_addr;
 			proxy_set_header X-forward-for $proxy_add_x_forwarded_for;
-			proxy_pass http://127.0.0.1:6000/front/;
+			proxy_pass http://127.0.0.1:5000/front/;
 		}
 		
 		location /auth/ {
@@ -264,7 +264,7 @@ http {
 			proxy_set_header host $host;
 			proxy_set_header X-real-ip $remote_addr;
 			proxy_set_header X-forward-for $proxy_add_x_forwarded_for;
-			proxy_pass http://127.0.0.1:6000/auth/;
+			proxy_pass http://127.0.0.1:5000/auth/;
 		}
 		
 		location /api/ {
@@ -279,7 +279,7 @@ http {
 			proxy_set_header host $host;
 			proxy_set_header X-real-ip $remote_addr;
 			proxy_set_header X-forward-for $proxy_add_x_forwarded_for;
-			proxy_pass http://127.0.0.1:6000/api/;
+			proxy_pass http://127.0.0.1:5000/api/;
 		}
 
 		location / {
@@ -291,6 +291,9 @@ http {
     }
 }
 ```
+
+## OPS server
+follow the instruction of the readme, the launch it on port 5000. if you choose another port, you have to change the nginx.conf accordingly.
 
 ## Texlive
 Follow the readme on ops.server. it take around 1h ton install it. at the end you might have some tweaking to do with permission for it to work properly
