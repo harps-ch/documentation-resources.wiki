@@ -23,7 +23,7 @@ Then you can open the file `id_ed25519.pub` in the path `C:/Users/YOU/.ssh` any 
 ## Create a SSH tunnel
 Once the key is added, you can create some file in `C:/Users/YOU/.ssh`, the easyest way is to install Bitvise ssh client (https://bitvise.com/ssh-client-download).
 Tab login : 
-- Host : ops2.harps.ch
+- Host : ops.harps.ch
 - Port : 2204
 - Username : you
 - Initial method : publickey
