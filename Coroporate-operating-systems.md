@@ -9,3 +9,5 @@ support about other question :
 * [VPN](ubuntu-vpn)
 * [Hibernation](ubuntu-hibernation)
 
+# Fedora
+* Dockin station : [rpm](https://github.com/displaylink-rpm/displaylink-rpm/releases)
