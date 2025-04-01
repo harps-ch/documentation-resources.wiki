@@ -1,4 +1,5 @@
 # Microsft Windows 11
+* create à [bootable usb](win-bootable-usb).
 * installation
 
 # Ubunutu ([official flavours](https://ubuntu.com/desktop/flavours))
